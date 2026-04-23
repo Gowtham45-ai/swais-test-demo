@@ -1,0 +1,49 @@
+from flask import Flask, render_template, request, redirect
+
+app = Flask(__name__)
+
+# Hardcoded users with roles
+users = [
+    {"username": "SWAIS_Faculty", "password": "pass123", "role": "faculty"},
+    {"username": "SWAIS_Student", "password": "pass456", "role": "student"},
+    {"username": "SWAIS_Other", "password": "pass789", "role": "Other"}
+]
+
+@app.route('/')
+def home():
+    return render_template('index.html')
+
+@app.route('/login', methods=['POST'])
+def login():
+    username = request.form['username']
+    password = request.form['password']
+    role = request.form['role']
+
+    # Check against hardcoded users
+    for user in users:
+        if user['username'] == username and user['password'] == password and user['role'] == role:
+            # Redirect based on role
+            if role == "faculty":
+                return redirect('/faculty')
+            elif role == "student":
+                return redirect('/student')
+            elif role == "Other":
+                return redirect('/Other')
+    
+    return "Invalid Credentials ❌"
+
+# Different pages
+@app.route('/faculty')
+def faculty():
+    return render_template('demo.html')
+
+@app.route('/student')
+def student():
+    return render_template('studentpage.html')
+
+@app.route('/Other')
+def other():
+    return render_template('demo.html')
+
+if __name__ == '__main__':
+    app.run(host="0.0.0.0",port=7860,debug=True)
